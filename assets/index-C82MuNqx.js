@@ -4883,7 +4883,7 @@ vec4 weather(vec2 q){
 }`+`
 void main(){
   vec2 s = (vS - .5) * vec2(uAspect, 1.); vec4 c;
-  if (vKind.z < 0.) { if (uFx == 0) discard; c = weather(uFit < 1. ? vec2(s.x / uFit + uSlide, (vS.y - 1. + uFit * .5) / uFit) : s * min(1., 1.7778 / uAspect)); }
+  if (vKind.z < 0.) { if (uFx == 0 && uFit >= 1.) discard; c = uFx == 0 ? vec4(0.) : weather(uFit < 1. ? vec2(s.x / uFit + uSlide, (vS.y - 1. + uFit * .5) / uFit) : s * min(1., 1.7778 / uAspect)); }
   else {
     vec2 u = vUv; if (vKind.z == 1.) u.x += sin((vPage.y + .45) * 17.2 + uTime * uCalm * 1.7) * .00095 * step(uWet, vPage.y);
     int at = int(vKind.w + .5); c = at == 0 ? texture(uS0, u) : at == 1 ? texture(uS1, u) : at == 2 ? texture(uS2, u) : texture(uS3, u);
@@ -4902,6 +4902,7 @@ void main(){
   }
   float fib = texture(uFibre, vec2(s.x, s.y) * .8).r; c.rgb *= mix(.95, 1.045, fib) * (1. - .20 * dot(s, s) / (1. + uAspect * uAspect * .25));
   if (uFit < 1.) c.rgb = mix(uPlain * c.a, c.rgb, smoothstep(1. - uFit, 1. - uFit * .80, vS.y));
+  if (vKind.z < 0. && vS.y < 1. - uFit) c = vec4(uPlain, 1.);                                                         // on a phone the picture ends above the words, and below it is the plain colour of the place
   // the page opens like ink spreading from the point we fly toward
   vec2 h = s - HEART * vec2(1., uFit); float d = uOpen * (length(vec2(uAspect, 1.)) * .5 + .62) - length(h) - fbm(s * 3.2 + 2.) * .34 - fib * .10;
   float k = uCalm > .5 ? smoothstep(-.012, .012, d) : uOpen; if (uOpen >= 1.) k = 1.;
